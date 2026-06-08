@@ -1,0 +1,28 @@
+name: Apply repo topics
+
+# Manually triggered. Reads topics.tsv and adds the listed topics to each repo.
+# Defaults to a dry run so you can preview before applying.
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Preview only (no changes are made)"
+        type: boolean
+        default: true
+
+permissions: {}
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      # Editing topics on OTHER repos requires a token with admin/write access to
+      # them — the default GITHUB_TOKEN is scoped to this repo only. Create a PAT
+      # (classic: `repo`, or fine-grained: Administration → Read and write on the
+      # target repos) and store it as the TOPICS_PAT secret.
+      - name: Apply topics
+        env:
+          GH_TOKEN: ${{ secrets.TOPICS_PAT }}
+        run: bash scripts/apply-topics.sh "${{ inputs.dry_run }}"
